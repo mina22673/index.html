@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dukaan Billing App</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #14181f;
+      --muted: #5c6675;
+      --border: #dfe4ec;
+      --primary: #1565c0;
+      --primary-dark: #0d47a1;
+      --whatsapp: #1b8a4b;
+      --danger: #c62828;
+      --soft: #eef3f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .topbar .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: var(--soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-wa {
+      background: var(--whatsapp);
+      border-color: var(--whatsapp);
+      color: #ffffff;
+    }
+
+    .btn-wa:hover {
+      opacity: 0.92;
+    }
+
+    .btn-danger {
+      background: #fff5f5;
+      border-color: #f2c2c2;
+      color: var(--danger);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.1fr 1.1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cfd6e0;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid #d5dbe4;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f4f6f9;
+      font-weight: 700;
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .totals-box {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 240px;
+      font-size: 14px;
+    }
+
+    .grand-total {
+      font-size: 16px;
+      font-weight: 700;
+      border-top: 2px solid #222;
+      padding-top: 6px;
+    }
+
+    /* Simple White Page Bill View */
+    .white-bill-sheet {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #222222;
+      border-radius: 4px;
+      padding: 18px;
+    }
+
+    .white-bill-header {
+      border-bottom: 1px solid #000000;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .white-bill-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .white-bill-sheet table th {
+      background: #ffffff;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .white-bill-sheet table td {
+      border-color: #333333;
+      color: #000000;
+    }
+
+    .wa-preview {
+      width: 100%;
+      min-height: 170px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      background: #fafbfd;
+      margin-top: 8px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fcfdff;
+    }
+
+    .status-msg {
+      font-size: 12.5px;
+      color: var(--whatsapp);
+      font-weight: 700;
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .item-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .item-grid .full-mobile {
+        grid-column: 1 / -1;
+      }
+
+      th, td {
+        padding: 7px 8px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .app-wrap {
+        max-width: 100%;
+        padding: 0;
+      }
+      .card {
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+      .white-bill-sheet {
+        border: none;
+        padding: 0;
+      }
+    }
+
+    /* Language / RTL */
+    body { font-family: Arial, Helvetica, "Noto Nastaliq Urdu", sans-serif; }
+    html[dir="rtl"] body { font-family: "Noto Nastaliq Urdu", Arial, sans-serif; line-height: 1.9; }
+    html[dir="rtl"] label { font-size: 13px; }
+    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    html[dir="rtl"] .num { text-align: left; }
+    html[dir="rtl"] .wa-preview { font-family: "Noto Nastaliq Urdu", Arial, sans-serif; font-size: 13px; line-height: 2; }
+    .wb-meta { text-align: end; }
+    .money { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .lang-toggle { border-color: var(--primary); }
+    .lang-toggle span { padding: 0 2px; color: var(--muted); }
+    .lang-toggle span.active { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+    .wb-shop-info { font-size: 13px; color: #222; margin-top: 2px; }
+    .wb-thanks { margin-top: 18px; padding-top: 10px; border-top: 1px dashed #999; text-align: center; font-size: 15px; font-weight: 700; color: #000; }
+    .grid-2 .span-2 { grid-column: 1 / -1; }
+    /* ===== Design theme: emerald & gold ===== */
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --text: #1d2a24;
+      --muted: #6b7a72;
+      --border: #e7e1d4;
+      --primary: #0f6b4f;
+      --primary-dark: #0a5038;
+      --whatsapp: #1f9d55;
+      --danger: #c0392b;
+      --soft: #f1f7f3;
+      --gold: #c9a24a;
+      --gold-soft: #fbf3df;
+    }
+    body {
+      font-family: "Poppins", Arial, "Noto Nastaliq Urdu", sans-serif;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(201,162,74,0.18), transparent 40%),
+        radial-gradient(circle at 110% 10%, var(--ring), transparent 45%),
+        var(--bg);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .app-wrap { padding: 18px 14px 40px; }
+    .topbar {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--h1) 0%, var(--h2) 55%, var(--h3) 100%);
+      border: none;
+      border-radius: 20px;
+      padding: 22px 22px;
+      color: #fff;
+      box-shadow: 0 14px 34px -14px var(--shadow);
+    }
+    .topbar::after {
+      content: "";
+      position: absolute; inset: auto -60px -80px auto;
+      width: 220px; height: 220px; border-radius: 50%;
+      border: 26px solid rgba(201,162,74,0.22);
+      pointer-events: none;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+    .brand-logo {
+      width: 52px; height: 52px; flex: 0 0 52px; border-radius: 15px;
+      background: linear-gradient(145deg, #e6c574, #c9a24a);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 14px -4px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .brand-logo svg { width: 28px; height: 28px; }
+    .topbar h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.2px; color: #fff; }
+    .topbar .sub { color: rgba(255,255,255,0.78); font-size: 12px; margin-top: 4px; }
+    .topbar .btn-row { position: relative; z-index: 1; }
+    .topbar button {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; backdrop-filter: blur(4px);
+    }
+    .topbar button:hover { background: rgba(255,255,255,0.22); }
+    .topbar .btn-primary { background: linear-gradient(145deg, #e6c574, #c9a24a); border-color: transparent; color: #2b2210; }
+    .topbar .btn-primary:hover { filter: brightness(1.05); background: linear-gradient(145deg, #e6c574, #c9a24a); }
+    .topbar .btn-wa { background: #ffffff; color: var(--whatsapp); border-color: #ffffff; }
+    .topbar .btn-wa:hover { background: #f3fff8; }
+    .topbar .btn-danger { background: rgba(192,57,43,0.18); border-color: rgba(255,200,190,0.45); color: #ffe3de; }
+    .lang-toggle { border-color: rgba(255,255,255,0.45) !important; }
+    .lang-toggle span { color: rgba(255,255,255,0.65); }
+    .lang-toggle span.active { color: #fff; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+
+    button { border-radius: 10px; padding: 9px 14px; transition: transform .12s ease, box-shadow .15s ease, background .15s ease; }
+    button:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); box-shadow: 0 6px 14px -8px var(--shadow); }
+    .btn-wa { box-shadow: 0 6px 14px -8px rgba(31,157,85,0.8); }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px -18px rgba(29,42,36,0.35);
+    }
+    .card h2 {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16.5px; color: var(--primary-dark); margin-bottom: 14px;
+    }
+    .card h2::before {
+      content: ""; width: 8px; height: 22px; border-radius: 6px;
+      background: linear-gradient(180deg, var(--gold), var(--primary));
+      flex: 0 0 8px;
+    }
+    label { color: var(--muted); font-weight: 600; letter-spacing: 0.2px; }
+    input, select, textarea {
+      border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 12px;
+      background: #fdfcf9; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+    .item-grid { gap: 10px; }
+    .status-msg { color: var(--primary); }
+
+    /* bill preview card stays a clean white page */
+    .white-bill-sheet {
+      border: 1px solid #e3e3e3; border-radius: 12px; padding: 22px;
+      box-shadow: inset 0 3px 0 var(--gold);
+    }
+    .white-bill-sheet table th { background: #ffffff; }
+    .white-bill-sheet .btn-danger { padding: 4px 10px; border-radius: 8px; }
+    .grand-total { color: var(--primary-dark); }
+    .wa-preview { border-radius: 12px; background: #fbfaf6; }
+
+    .history-item { border-radius: 14px; background: #fdfcf9; border-color: var(--border); transition: box-shadow .15s ease; }
+    .history-item:hover { box-shadow: 0 8px 20px -14px rgba(29,42,36,0.45); }
+
+    .app-footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    html[dir="rtl"] body { font-family: "Noto Nastaliq Urdu", "Poppins", Arial, sans-serif; }
+    html[dir="rtl"] .card h2::before { order: 0; }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 18px 16px; border-radius: 18px; }
+      .topbar h1 { font-size: 19px; }
+      .brand-logo { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px; }
+      .card { padding: 16px; border-radius: 16px; }
+    }
+    @media print {
+      body { background: #fff !important; }
+      .card, .white-bill-sheet { box-shadow: none !important; border: none !important; }
+    }
+    /* ===== Colour themes ===== */
+    :root, html[data-theme="green"] {
+      --primary: #0f6b4f; --primary-dark: #0a5038;
+      --h1: #0b4f3a; --h2: #0f6b4f; --h3: #148a64;
+      --shadow: rgba(11,79,58,0.55); --ring: rgba(15,107,79,0.12);
+    }
+    html[data-theme="blue"] {
+      --primary: #1d4ed8; --primary-dark: #1e3a8a;
+      --h1: #172f6e; --h2: #1d4ed8; --h3: #3b82f6;
+      --shadow: rgba(23,47,110,0.55); --ring: rgba(29,78,216,0.13);
+    }
+    html[data-theme="maroon"] {
+      --primary: #8b1e3f; --primary-dark: #5e1229;
+      --h1: #4d0f22; --h2: #7a1a37; --h3: #a3294f;
+      --shadow: rgba(77,15,34,0.55); --ring: rgba(139,30,63,0.13);
+    }
+    html[data-theme="pink"] {
+      --primary: #c2185b; --primary-dark: #8e1046;
+      --h1: #8e1046; --h2: #c2185b; --h3: #ec5f99;
+      --shadow: rgba(142,16,70,0.5); --ring: rgba(194,24,91,0.13);
+    }
+    .theme-picker { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); }
+    .theme-picker .swatch { width: 24px; height: 24px; min-height: 0; flex: 0 0 auto; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7);
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .theme-picker .swatch:hover { transform: scale(1.1); }
+    .theme-picker .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,255,255,0.9); }
+    /* ===== Mobile layout ===== */
+    @media (max-width: 720px) {
+      .app-wrap { padding: 10px 10px 30px; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px 14px; }
+      .topbar .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .topbar .theme-picker, .topbar .lang-toggle { grid-column: span 1; justify-content: center; }
+      .topbar .btn-row > button { width: 100%; min-height: 46px; font-size: 14px; }
+      .theme-picker .swatch { width: 28px; height: 28px; }
+      input, select, textarea { font-size: 16px; min-height: 48px; }
+      textarea { min-height: 150px; }
+      button { min-height: 44px; }
+      .theme-picker .swatch { min-height: 0 !important; width: 30px !important; height: 30px !important; flex: 0 0 30px; }
+      .item-grid > div:nth-child(4) { grid-column: 1 / -1; }
+      .card { padding: 14px; margin-bottom: 12px; }
+      .card h2 { font-size: 16px; }
+      .item-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .item-grid > div:last-child { grid-column: 1 / -1; }
+      .item-grid > div:last-child button { width: 100%; min-height: 50px; font-size: 16px; }
+      .card > .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .card > .btn-row > button { width: 100%; font-size: 13.5px; }
+      .white-bill-sheet { padding: 14px 12px; }
+      .white-bill-header { flex-direction: column; }
+      .wb-meta { text-align: start; display: flex; gap: 14px; font-size: 13px; color: #333; }
+      .white-bill-sheet th, .white-bill-sheet td { padding: 8px 6px; font-size: 13px; }
+      .white-bill-sheet td .btn-danger { min-height: 34px; padding: 2px 9px; }
+      .totals-box { align-items: stretch; }
+      .total-line { min-width: 0; width: 100%; }
+      .history-item { flex-direction: column; align-items: stretch; }
+      .history-item .btn-row button { width: 100%; }
+      html[dir="rtl"] label { font-size: 13px; }
+    }
+    @media (max-width: 380px) {
+      .topbar h1 { font-size: 17px; }
+      .white-bill-sheet th, .white-bill-sheet td { font-size: 12px; padding: 7px 4px; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" />
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar no-print">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--h1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></svg></div>
+        <div>
+        <h1 data-i18n="appTitle">Dukaan Billing App</h1>
+        <div class="sub" data-i18n="appSub"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <div class="theme-picker" title="Theme / رنگ">
+          <button type="button" class="swatch" data-theme-btn="green" style="background:#0f6b4f" aria-label="Green" onclick="setTheme('green')"></button>
+          <button type="button" class="swatch" data-theme-btn="blue" style="background:#1d4ed8" aria-label="Blue" onclick="setTheme('blue')"></button>
+          <button type="button" class="swatch" data-theme-btn="maroon" style="background:#7a1a37" aria-label="Maroon" onclick="setTheme('maroon')"></button>
+          <button type="button" class="swatch" data-theme-btn="pink" style="background:#c2185b" aria-label="Pink" onclick="setTheme('pink')"></button>
+        </div>
+        <button type="button" class="lang-toggle" onclick="toggleLang()" title="Language / زبان"><span id="langEn">English</span> / <span id="langUr">اردو</span></button>
+        <button type="button" class="btn-primary" onclick="saveBillToHistory()" data-i18n="saveBill"></button>
+        <button type="button" class="btn-wa" onclick="shareBillImage()" data-i18n="sendWa"></button>
+        <button type="button" onclick="window.print()" data-i18n="printPdf"></button>
+        <button type="button" class="btn-danger" onclick="clearCurrentBill()" data-i18n="newBill"></button>
+      </div>
+    </div>
+
+    <!-- Shop & Customer Details -->
+    <div class="card no-print">
+      <h2 data-i18n="detailsTitle"></h2>
+      <div class="grid-2">
+        <div>
+          <label for="shopName" data-i18n="shopName"></label>
+          <input id="shopName" type="text" dir="auto" data-i18n-ph="phShop" oninput="renderAll()" />
+        </div>
+        <div>
+          <label for="shopPhone" data-i18n="shopPhone"></label>
+          <input id="shopPhone" type="tel" dir="ltr" placeholder="03XX-XXXXXXX" oninput="renderAll()" />
+        </div>
+        <div class="span-2">
+          <label for="shopAddress" data-i18n="shopAddress"></label>
+          <input id="shopAddress" type="text" dir="auto" data-i18n-ph="phAddress" oninput="renderAll()" />
+        </div>
+        <div>
+          <label for="customerName" data-i18n="customerName"></label>
+          <input id="customerName" type="text" dir="auto" data-i18n-ph="phCustomer" oninput="renderAll()" />
+        </div>
+        <div>
+          <label for="customerPhone" data-i18n="customerPhone"></label>
+          <input id="customerPhone" type="tel" dir="ltr" placeholder="923XXXXXXXXX" oninput="renderAll()" />
+        </div>
+        <div>
+          <label for="paidAmount" data-i18n="paidNow"></label>
+          <input id="paidAmount" type="number" dir="ltr" min="0" step="any" placeholder="0" oninput="renderAll()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Item Form -->
+    <div class="card no-print">
+      <h2 data-i18n="addItemTitle"></h2>
+      <div class="item-grid">
+        <div class="full-mobile">
+          <label for="itemName" data-i18n="itemName"></label>
+          <input id="itemName" type="text" dir="auto" data-i18n-ph="phItem" onkeydown="if(event.key==='Enter')addItem()" />
+        </div>
+        <div>
+          <label for="itemQty" data-i18n="quantity"></label>
+          <input id="itemQty" type="number" dir="ltr" min="0" step="any" placeholder="1" onkeydown="if(event.key==='Enter')addItem()" />
+        </div>
+        <div>
+          <label for="itemUnit" data-i18n="unit"></label>
+          <select id="itemUnit">
+            <option value="kg"></option>
+            <option value="g"></option>
+            <option value="pcs"></option>
+            <option value="ltr"></option>
+            <option value="ml"></option>
+            <option value="dozen"></option>
+            <option value="pack"></option>
+            <option value="box"></option>
+          </select>
+        </div>
+        <div>
+          <label for="itemRate" data-i18n="rateRs"></label>
+          <input id="itemRate" type="number" dir="ltr" min="0" step="any" placeholder="0" onkeydown="if(event.key==='Enter')addItem()" />
+        </div>
+        <div>
+          <button type="button" class="btn-primary" onclick="addItem()" data-i18n="addBtn"></button>
+        </div>
+      </div>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <!-- Simple White Page Table Bill -->
+    <div class="card">
+      <div class="white-bill-sheet" id="whiteBillSheet">
+        <div class="white-bill-header">
+          <div>
+            <h3 id="wbShopTitle" dir="auto"></h3>
+            <div id="wbShopPhoneLine" class="wb-shop-info"></div>
+            <div id="wbShopAddressLine" class="wb-shop-info" dir="auto"></div>
+            <div id="wbCustomerLine" style="margin-top:6px;"></div>
+          </div>
+          <div class="wb-meta">
+            <div id="wbDateLine"></div>
+            <div id="wbBillNoLine"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 42px;">#</th>
+                <th data-i18n="thItem"></th>
+                <th class="num" data-i18n="thQty"></th>
+                <th class="num" data-i18n="thRate"></th>
+                <th class="num" data-i18n="thAmount"></th>
+                <th class="no-print" style="width: 64px;" data-i18n="thAction"></th>
+              </tr>
+            </thead>
+            <tbody id="billTableBody"></tbody>
+          </table>
+        </div>
+        <div class="totals-box">
+          <div class="total-line">
+            <span data-i18n="totalBillC"></span>
+            <strong id="wbSubtotal" class="money">Rs. 0</strong>
+          </div>
+          <div class="total-line">
+            <span data-i18n="paidC"></span>
+            <span id="wbPaid" class="money">Rs. 0</span>
+          </div>
+          <div class="total-line grand-total">
+            <span data-i18n="balanceC"></span>
+            <span id="wbBalance" class="money">Rs. 0</span>
+          </div>
+        </div>
+        <div class="wb-thanks" data-i18n="thanks"></div>
+      </div>
+    </div>
+
+    <!-- WhatsApp -->
+    <div class="card no-print">
+      <h2 data-i18n="waTitle"></h2>
+      <div style="font-size:13px;color:#5c6675;margin-bottom:8px;" data-i18n="waHint"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-wa" onclick="shareBillImage()" data-i18n="sendImage"></button>
+        <button type="button" onclick="downloadBillImage()" data-i18n="downloadImage"></button>
+        <button type="button" onclick="shareTextOnWhatsApp()" data-i18n="sendText"></button>
+        <button type="button" onclick="copyWhatsAppText()" data-i18n="copyText"></button>
+      </div>
+      <textarea id="waMessageBox" class="wa-preview" readonly></textarea>
+    </div>
+
+    <!-- Saved History & JSON Backup -->
+    <div class="card no-print">
+      <h2 data-i18n="historyTitle"></h2>
+      <div class="btn-row" style="margin-bottom: 10px;">
+        <button type="button" onclick="exportJSON()" data-i18n="downloadJson"></button>
+        <button type="button" onclick="document.getElementById('jsonFileInput').click()" data-i18n="restoreJson"></button>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" style="display: none;" onchange="importJSON(event)" />
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = "dukaan_billing_history_v1";
+    const DRAFT_KEY = "dukaan_billing_draft_v1";
+    const LANG_KEY = "dukaan_billing_lang_v1";
+    const URDU_FONT = '"Noto Nastaliq Urdu"';
+
+    let currentItems = [];
+    let billCounter = 1;
+    let lang = "en";
+
+    const T = {
+      en: {
+        appTitle: "Sohail Kiryana Store (Wholesale)",
+        appSub: "White Page Table Bill • WhatsApp • PDF • Backup",
+        saveBill: "Save Bill", sendWa: "Send WhatsApp", printPdf: "Print / Save PDF", newBill: "New Bill",
+        detailsTitle: "Shop & Customer Details",
+        shopName: "Shop Name", customerName: "Customer Name",
+        shopPhone: "Shop Phone Number", shopAddress: "Shop Address", phAddress: "Write the shop address here", phonePrefix: "Phone", thanks: "Thanks for shopping",
+        customerPhone: "Customer WhatsApp (optional, e.g. 923001234567)",
+        paidNow: "Paid Now (Rs.)",
+        addItemTitle: "Add Item", itemName: "Item Name", quantity: "Quantity", unit: "Unit", rateRs: "Rate (Rs.)", addBtn: "+ Add",
+        phShop: "Sohail Kiryana Store (Wholesale)", phCustomer: "e.g. Tariq Mahmood", phItem: "e.g. Sugar, Rice, Cooking Oil",
+        thItem: "Item", thQty: "Quantity", thRate: "Rate", thAmount: "Amount", thAction: "Action",
+        totalBill: "Total Bill", paid: "Paid", balance: "Balance",
+        totalBillC: "Total Bill:", paidC: "Paid:", balanceC: "Balance:",
+        waTitle: "WhatsApp Bill",
+        waHint: "\"Send Bill Image\" sends a clean white table bill as a picture. You can also send it as text.",
+        sendImage: "Send Bill Image", downloadImage: "Download Bill Image", sendText: "Send as Text", copyText: "Copy WhatsApp Text",
+        historyTitle: "Saved Bills & JSON Backup", downloadJson: "Download JSON Backup", restoreJson: "Restore JSON Backup",
+        defaultShop: "Sohail Kiryana Store (Wholesale)", walkIn: "Walk-in Customer", customer: "Customer", date: "Date", billNo: "Bill #",
+        noItems: "No items added yet.", noItemsShort: "No items", open: "Open", noHistory: "No saved bills yet.",
+        msgItemName: "Please enter the item name.", msgQty: "Quantity must be more than 0.", msgRate: "Please enter a valid rate.",
+        msgAdded: "Item added to the bill.", msgCopied: "WhatsApp text copied.", msgNeedItem: "Add at least one item first.",
+        msgSaved: "Bill #{n} saved to history.", msgLoaded: "Saved bill #{n} opened.", msgNew: "New bill started.",
+        msgImgDownloaded: "Bill image downloaded. Attach it in WhatsApp.",
+        msgJsonDown: "Backup file downloaded.", msgJsonRestored: "Backup restored.", msgJsonBad: "Invalid backup file, could not restore.",
+        units: { kg: "kg", g: "g", pcs: "pcs", ltr: "ltr", ml: "ml", dozen: "dozen", pack: "pack", box: "box" }
+      },
+      ur: {
+        appTitle: "سہیل کریانہ اسٹور (ہول سیل)",
+        appSub: "سفید صفحہ ٹیبل بل • واٹس ایپ • پی ڈی ایف • بیک اپ",
+        saveBill: "بل محفوظ کریں", sendWa: "واٹس ایپ بھیجیں", printPdf: "پرنٹ / پی ڈی ایف", newBill: "نیا بل",
+        detailsTitle: "دکان اور گاہک کی تفصیل",
+        shopName: "دکان کا نام", customerName: "گاہک کا نام",
+        shopPhone: "دکان کا فون نمبر", shopAddress: "دکان کا پتہ", phAddress: "یہاں دکان کا پتہ لکھیں", phonePrefix: "فون", thanks: "آپ کی خریداری کا شکریہ",
+        customerPhone: "گاہک کا واٹس ایپ نمبر (اختیاری، مثلاً 923001234567)",
+        paidNow: "وصول شدہ (روپے)",
+        addItemTitle: "سامان شامل کریں", itemName: "سامان کا نام", quantity: "مقدار", unit: "یونٹ", rateRs: "ریٹ (روپے)", addBtn: "+ شامل کریں",
+        phShop: "سہیل کریانہ اسٹور (ہول سیل)", phCustomer: "مثلاً طارق محمود", phItem: "مثلاً چینی، چاول، گھی",
+        thItem: "سامان", thQty: "مقدار", thRate: "ریٹ", thAmount: "رقم", thAction: "حذف",
+        totalBill: "کل بل", paid: "وصول شدہ", balance: "بقایا",
+        totalBillC: "کل بل:", paidC: "وصول شدہ:", balanceC: "بقایا:",
+        waTitle: "واٹس ایپ بل",
+        waHint: "\"بل کی تصویر بھیجیں\" صاف سفید ٹیبل والا بل تصویر کی شکل میں بھیجتا ہے۔ آپ اسے ٹیکسٹ کے طور پر بھی بھیج سکتی ہیں۔",
+        sendImage: "بل کی تصویر بھیجیں", downloadImage: "بل کی تصویر ڈاؤن لوڈ کریں", sendText: "ٹیکسٹ کے طور پر بھیجیں", copyText: "ٹیکسٹ کاپی کریں",
+        historyTitle: "محفوظ بل اور بیک اپ", downloadJson: "بیک اپ ڈاؤن لوڈ کریں", restoreJson: "بیک اپ بحال کریں",
+        defaultShop: "سہیل کریانہ اسٹور (ہول سیل)", walkIn: "عام گاہک", customer: "گاہک", date: "تاریخ", billNo: "بل نمبر",
+        noItems: "ابھی کوئی سامان شامل نہیں ہوا۔", noItemsShort: "کوئی سامان نہیں", open: "کھولیں", noHistory: "ابھی کوئی محفوظ بل نہیں ہے۔",
+        msgItemName: "سامان کا نام لکھیں۔", msgQty: "مقدار صفر سے زیادہ لکھیں۔", msgRate: "ریٹ درست لکھیں۔",
+        msgAdded: "سامان بل میں شامل ہو گیا۔", msgCopied: "واٹس ایپ ٹیکسٹ کاپی ہو گیا۔", msgNeedItem: "پہلے کم از کم ایک سامان شامل کریں۔",
+        msgSaved: "بل نمبر {n} محفوظ ہو گیا۔", msgLoaded: "محفوظ بل نمبر {n} کھل گیا۔", msgNew: "نیا بل شروع ہو گیا۔",
+        msgImgDownloaded: "بل کی تصویر ڈاؤن لوڈ ہو گئی۔ اب اسے واٹس ایپ میں لگا دیں۔",
+        msgJsonDown: "بیک اپ فائل ڈاؤن لوڈ ہو گئی۔", msgJsonRestored: "بیک اپ بحال ہو گیا۔", msgJsonBad: "غلط فائل، بیک اپ بحال نہیں ہو سکا۔",
+        units: { kg: "کلو", g: "گرام", pcs: "عدد", ltr: "لیٹر", ml: "ملی لیٹر", dozen: "درجن", pack: "پیکٹ", box: "ڈبہ" }
+      }
+    };
+
+    function t(key, vars) {
+      let s = (T[lang] && T[lang][key]) || T.en[key] || key;
+      if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+      return s;
+    }
+    function unitLabel(u) { return (T[lang].units && T[lang].units[u]) || u; }
+    function isUrdu() { return lang === "ur"; }
+    function hasRTL(s) { return /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(s)); }
+    function money(n) { return "Rs. " + fmtNum(n); }
+
+    function applyLang() {
+      const ur = isUrdu();
+      document.documentElement.lang = ur ? "ur" : "en";
+      document.documentElement.dir = ur ? "rtl" : "ltr";
+      document.title = t("appTitle");
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      document.querySelectorAll("#itemUnit option").forEach(o => { o.textContent = unitLabel(o.value); });
+      document.getElementById("langEn").classList.toggle("active", !ur);
+      document.getElementById("langUr").classList.toggle("active", ur);
+      document.getElementById("waMessageBox").dir = ur ? "rtl" : "ltr";
+      renderHistory();
+      renderAll();
+    }
+
+    function toggleLang() {
+      lang = isUrdu() ? "en" : "ur";
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      applyLang();
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        document.getElementById("shopName").value = d.shopName || "";
+        document.getElementById("shopPhone").value = d.shopPhone || "";
+        document.getElementById("shopAddress").value = d.shopAddress || "";
+        document.getElementById("customerName").value = d.customerName || "";
+        document.getElementById("customerPhone").value = d.customerPhone || "";
+        document.getElementById("paidAmount").value = d.paidAmount || "";
+        currentItems = Array.isArray(d.items) ? d.items : [];
+        billCounter = d.billCounter || 1;
+      } catch (e) {}
+    }
+
+    function saveDraft() {
+      const payload = {
+        shopName: document.getElementById("shopName").value,
+        shopPhone: document.getElementById("shopPhone").value,
+        shopAddress: document.getElementById("shopAddress").value,
+        customerName: document.getElementById("customerName").value,
+        customerPhone: document.getElementById("customerPhone").value,
+        paidAmount: document.getElementById("paidAmount").value,
+        items: currentItems,
+        billCounter: billCounter
+      };
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(payload)); } catch (e) {}
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      if (msg) {
+        clearTimeout(window._statusTimer);
+        window._statusTimer = setTimeout(() => { el.textContent = ""; }, 3000);
+      }
+    }
+
+    function fmtNum(n) {
+      const num = Number(n) || 0;
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, "");
+    }
+
+    function getShop() { return document.getElementById("shopName").value.trim() || t("defaultShop"); }
+    function getShopPhone() { return document.getElementById("shopPhone").value.trim(); }
+    function ltr(v) { return v ? "\u2066" + v + "\u2069" : v; }
+    function getShopAddress() { return document.getElementById("shopAddress").value.trim(); }
+    function getCustomer() { return document.getElementById("customerName").value.trim() || t("walkIn"); }
+
+    function addItem() {
+      const nameEl = document.getElementById("itemName");
+      const qtyEl = document.getElementById("itemQty");
+      const unitEl = document.getElementById("itemUnit");
+      const rateEl = document.getElementById("itemRate");
+      const name = nameEl.value.trim();
+      const qty = parseFloat(qtyEl.value);
+      const unit = unitEl.value;
+      const rate = parseFloat(rateEl.value);
+
+      if (!name) { setStatus(t("msgItemName")); nameEl.focus(); return; }
+      if (isNaN(qty) || qty <= 0) { setStatus(t("msgQty")); qtyEl.focus(); return; }
+      if (isNaN(rate) || rate < 0) { setStatus(t("msgRate")); rateEl.focus(); return; }
+
+      currentItems.push({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name: name, qty: qty, unit: unit, rate: rate, amount: qty * rate
+      });
+      nameEl.value = ""; qtyEl.value = ""; rateEl.value = "";
+      nameEl.focus();
+      setStatus(t("msgAdded"));
+      renderAll();
+    }
+
+    function removeItem(id) {
+      currentItems = currentItems.filter(item => item.id !== id);
+      renderAll();
+    }
+
+    function getTotals() {
+      const subtotal = currentItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const paid = Math.max(0, parseFloat(document.getElementById("paidAmount").value) || 0);
+      return { subtotal, paid, balance: subtotal - paid };
+    }
+
+    function padRight(str, len) { const s = String(str); return s.length >= len ? s.slice(0, len) : s + " ".repeat(len - s.length); }
+    function padLeft(str, len) { const s = String(str); return s.length >= len ? s.slice(0, len) : " ".repeat(len - s.length) + s; }
+
+    function buildWhatsAppTableText() {
+      const shop = getShop();
+      const customer = getCustomer();
+      const dateStr = new Date().toLocaleDateString("en-GB");
+      const { subtotal, paid, balance } = getTotals();
+      const lines = [];
+
+      if (isUrdu()) {
+        lines.push("*" + shop + "*");
+        if (getShopPhone()) lines.push(t("phonePrefix") + ": " + ltr(getShopPhone()));
+        if (getShopAddress()) lines.push(getShopAddress());
+        lines.push(t("customer") + ": " + customer);
+        lines.push(t("date") + ": " + dateStr + " | " + t("billNo") + ": " + billCounter);
+        lines.push("--------------------");
+        if (currentItems.length === 0) {
+          lines.push(t("noItems"));
+        } else {
+          currentItems.forEach((item, i) => {
+            lines.push((i + 1) + ". " + item.name + " — " + fmtNum(item.qty) + " " + unitLabel(item.unit) +
+              " × " + fmtNum(item.rate) + " = " + money(item.amount));
+          });
+        }
+        lines.push("--------------------");
+        lines.push("*" + t("totalBill") + ": " + money(subtotal) + "*");
+        lines.push(t("paid") + ": " + money(paid));
+        lines.push("*" + t("balance") + ": " + money(balance) + "*");
+        lines.push("");
+        lines.push(t("thanks"));
+        return lines.join("\n");
+      }
+
+      lines.push("```");
+      lines.push(shop);
+      if (getShopPhone()) lines.push("Phone: " + getShopPhone());
+      if (getShopAddress()) lines.push(getShopAddress());
+      lines.push("Customer: " + customer);
+      lines.push("Date: " + dateStr + " | Bill #" + billCounter);
+      lines.push("----------------------------------------");
+      lines.push(padRight("Item", 13) + " " + padRight("Qty", 8) + " " + padLeft("Rate", 7) + " " + padLeft("Amount", 9));
+      lines.push("----------------------------------------");
+      if (currentItems.length === 0) {
+        lines.push("(No items added yet)");
+      } else {
+        currentItems.forEach(item => {
+          lines.push(padRight(item.name, 13) + " " + padRight(fmtNum(item.qty) + " " + item.unit, 8) + " " +
+            padLeft(fmtNum(item.rate), 7) + " " + padLeft(fmtNum(item.amount), 9));
+        });
+      }
+      lines.push("----------------------------------------");
+      lines.push(padRight("Total Bill", 28) + padLeft("Rs." + fmtNum(subtotal), 12));
+      lines.push(padRight("Paid", 28) + padLeft("Rs." + fmtNum(paid), 12));
+      lines.push(padRight("Balance", 28) + padLeft("Rs." + fmtNum(balance), 12));
+      lines.push("```");
+      lines.push("Thanks for shopping");
+      return lines.join("\n");
+    }
+
+    function renderAll() {
+      const dateStr = new Date().toLocaleDateString("en-GB");
+      document.getElementById("wbShopTitle").textContent = getShop();
+      const sp = getShopPhone(), sa = getShopAddress();
+      const spEl = document.getElementById("wbShopPhoneLine"), saEl = document.getElementById("wbShopAddressLine");
+      spEl.textContent = sp ? t("phonePrefix") + ": " + ltr(sp) : ""; spEl.style.display = sp ? "" : "none";
+      saEl.textContent = sa; saEl.style.display = sa ? "" : "none";
+      document.getElementById("wbCustomerLine").textContent = t("customer") + ": " + getCustomer();
+      document.getElementById("wbDateLine").textContent = t("date") + ": " + dateStr;
+      document.getElementById("wbBillNoLine").textContent = t("billNo") + " " + billCounter;
+
+      const tbody = document.getElementById("billTableBody");
+      tbody.innerHTML = "";
+      if (currentItems.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="6" style="text-align:center; color:#555;">${escapeHtml(t("noItems"))}</td>`;
+        tbody.appendChild(tr);
+      } else {
+        currentItems.forEach((item, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td><bdi>${escapeHtml(item.name)}</bdi></td>
+            <td class="num"><span class="money">${fmtNum(item.qty)}</span> ${escapeHtml(unitLabel(item.unit))}</td>
+            <td class="num"><span class="money">${money(item.rate)}</span></td>
+            <td class="num"><strong class="money">${money(item.amount)}</strong></td>
+            <td class="no-print"><button type="button" class="btn-danger" onclick="removeItem('${item.id}')">X</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const { subtotal, paid, balance } = getTotals();
+      document.getElementById("wbSubtotal").textContent = money(subtotal);
+      document.getElementById("wbPaid").textContent = money(paid);
+      document.getElementById("wbBalance").textContent = money(balance);
+      document.getElementById("waMessageBox").value = buildWhatsAppTableText();
+      saveDraft();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyWhatsAppText() {
+      const text = buildWhatsAppTableText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => setStatus(t("msgCopied"))).catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const box = document.getElementById("waMessageBox");
+      box.select();
+      document.execCommand("copy");
+      setStatus(t("msgCopied"));
+    }
+
+    function getPhone() {
+      let phone = (document.getElementById("customerPhone").value || "").replace(/\D/g, "");
+      if (phone.startsWith("0") && phone.length === 11) phone = "92" + phone.slice(1);
+      return phone;
+    }
+
+    function shareTextOnWhatsApp() {
+      const encoded = encodeURIComponent(buildWhatsAppTableText());
+      const phone = getPhone();
+      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    /* ---------- Bill image (white page table) ---------- */
+    function fitText(ctx, text, maxW) {
+      text = String(text);
+      if (ctx.measureText(text).width <= maxW) return text;
+      while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+      return text + "…";
+    }
+
+    function drawText(ctx, text, x, y, align, font, maxW) {
+      ctx.font = font;
+      const rtl = hasRTL(text);
+      ctx.direction = rtl ? "rtl" : "ltr";
+      ctx.textAlign = align;
+      // Nastaliq glyphs sit high with a middle baseline; nudge them down a little
+      const nudge = rtl && font.indexOf("Nastaliq") > -1 ? Math.round(parseInt(font.replace(/^bold /, ""), 10) * 0.18) : 0;
+      ctx.fillText(maxW ? fitText(ctx, text, maxW) : String(text), x, y + nudge);
+    }
+
+    function buildBillCanvas() {
+      const ur = isUrdu();
+      const fam = ur ? URDU_FONT + ", Arial, sans-serif" : "Arial, " + URDU_FONT + ", sans-serif";
+      const F = (size, bold) => (bold ? "bold " : "") + size + "px " + fam;
+      const shop = getShop();
+      const { subtotal, paid, balance } = getTotals();
+      const showPaid = paid > 0;
+      const W = 1080, pad = 70, rowH = ur ? 80 : 70, headH = ur ? 84 : 72, amtW = 300;
+      const rows = currentItems.length || 1;
+      const sPhone = getShopPhone(), sAddr = getShopAddress();
+      const infoLines = (sPhone ? 1 : 0) + (sAddr ? 1 : 0);
+      const infoH = infoLines * (ur ? 52 : 44);
+      const top = (ur ? 210 : 190) + infoH;
+      const H = top + headH + rows * rowH + (rowH + 6) + (showPaid ? 150 : 0) + 70 + (ur ? 130 : 110);
+
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#14181f"; ctx.textBaseline = "middle";
+
+      drawText(ctx, shop, W / 2, ur ? 100 : 95, "center", F(50, true), W - pad * 2);
+      let iy = (ur ? 100 : 95) + (ur ? 72 : 62);
+      ctx.fillStyle = "#333";
+      if (sPhone) { drawText(ctx, t("phonePrefix") + ": " + ltr(sPhone), W / 2, iy, "center", F(28), W - pad * 2); iy += ur ? 52 : 44; }
+      if (sAddr) { drawText(ctx, sAddr, W / 2, iy, "center", F(28), W - pad * 2); }
+      ctx.fillStyle = "#14181f";
+
+      const x0 = pad, xEnd = W - pad;
+      const xDiv = ur ? x0 + amtW : xEnd - amtW;
+      // where item text and amount text go
+      const itemX = ur ? xEnd - 22 : x0 + 22, itemAlign = ur ? "right" : "left";
+      const amtX = ur ? x0 + 22 : xEnd - 22, amtAlign = ur ? "left" : "right";
+      const itemMaxW = (xEnd - x0 - amtW) - 44;
+
+      let y = top;
+      ctx.fillStyle = "#f1f3f6"; ctx.fillRect(x0, y, xEnd - x0, headH);
+      ctx.fillStyle = "#14181f";
+      drawText(ctx, t("thItem"), itemX, y + headH / 2, itemAlign, F(30, true));
+      drawText(ctx, t("thAmount"), amtX, y + headH / 2, amtAlign, F(30, true));
+      y += headH;
+
+      if (currentItems.length === 0) {
+        ctx.fillStyle = "#666";
+        drawText(ctx, t("noItemsShort"), W / 2, y + rowH / 2, "center", F(30));
+        ctx.fillStyle = "#14181f";
+        y += rowH;
+      } else {
+        currentItems.forEach((item, i) => {
+          const m = y + rowH / 2;
+          drawText(ctx, item.name, itemX, m, itemAlign, F(30), itemMaxW);
+          drawText(ctx, money(item.amount), amtX, m, amtAlign, "30px Arial, sans-serif");
+          y += rowH;
+          if (i < currentItems.length - 1) {
+            ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xEnd, y); ctx.stroke();
+          }
+        });
+      }
+      ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+      ctx.strokeRect(x0, top, xEnd - x0, y - top);
+      ctx.beginPath(); ctx.moveTo(x0, top + headH); ctx.lineTo(xEnd, top + headH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xDiv, top); ctx.lineTo(xDiv, y); ctx.stroke();
+
+      // Total row
+      const tH = rowH + 6;
+      ctx.strokeRect(x0, y, xEnd - x0, tH);
+      ctx.beginPath(); ctx.moveTo(xDiv, y); ctx.lineTo(xDiv, y + tH); ctx.stroke();
+      drawText(ctx, t("totalBill"), itemX, y + tH / 2, itemAlign, F(34, true));
+      drawText(ctx, money(subtotal), amtX, y + tH / 2, amtAlign, "bold 34px Arial, sans-serif");
+      y += tH;
+
+      if (showPaid) {
+        const labelX = ur ? xDiv + 220 : xDiv - 220;
+        y += 55;
+        drawText(ctx, t("paid"), labelX, y, itemAlign, F(28));
+        drawText(ctx, money(paid), amtX, y, amtAlign, "28px Arial, sans-serif");
+        y += 60;
+        drawText(ctx, t("balance"), labelX, y, itemAlign, F(28, true));
+        drawText(ctx, money(balance), amtX, y, amtAlign, "bold 28px Arial, sans-serif");
+      }
+      // Thank-you footer
+      y += ur ? 70 : 60;
+      ctx.strokeStyle = "#999"; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xEnd, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#14181f";
+      drawText(ctx, t("thanks"), W / 2, y + (ur ? 55 : 45), "center", F(32, true), W - pad * 2);
+      return c;
+    }
+
+    async function ensureFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      try {
+        await Promise.race([
+          Promise.all([
+            document.fonts.load("30px " + URDU_FONT, "سامان"),
+            document.fonts.load("bold 30px " + URDU_FONT, "سامان")
+          ]),
+          new Promise(r => setTimeout(r, 2500))
+        ]);
+      } catch (e) {}
+    }
+
+    async function getBillBlob() {
+      await ensureFonts();
+      return new Promise(resolve => buildBillCanvas().toBlob(resolve, "image/png"));
+    }
+
+    function billFileName() { return "Bill-" + billCounter + ".png"; }
+
+    async function downloadBillImage() {
+      const blob = await getBillBlob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = billFileName();
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      setStatus(t("msgImgDownloaded"));
+    }
+
+    async function shareBillImage() {
+      if (currentItems.length === 0) { setStatus(t("msgNeedItem")); return; }
+      try {
+        const blob = await getBillBlob();
+        const file = new File([blob], billFileName(), { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: billFileName() });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+      await downloadBillImage();
+    }
+
+    /* ---------- History & backup ---------- */
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+
+    function setHistory(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function saveBillToHistory() {
+      if (currentItems.length === 0) { setStatus(t("msgNeedItem")); return; }
+      const { subtotal, paid, balance } = getTotals();
+      const record = {
+        id: "bill_" + Date.now(),
+        billNo: billCounter,
+        date: new Date().toLocaleString("en-GB"),
+        shopName: document.getElementById("shopName").value.trim(),
+        shopPhone: getShopPhone(),
+        shopAddress: getShopAddress(),
+        customerName: document.getElementById("customerName").value.trim(),
+        customerPhone: document.getElementById("customerPhone").value.trim(),
+        items: JSON.parse(JSON.stringify(currentItems)),
+        subtotal: subtotal, paid: paid, balance: balance
+      };
+      const history = getHistory();
+      history.unshift(record);
+      setHistory(history);
+      billCounter += 1;
+      setStatus(t("msgSaved", { n: record.billNo }));
+      renderHistory();
+      renderAll();
+    }
+
+    function loadHistoryBill(id) {
+      const found = getHistory().find(b => b.id === id);
+      if (!found) return;
+      const clean = (v, def) => (v && v !== def ? v : "");
+      document.getElementById("shopName").value = clean(found.shopName, "Dukaan Bill");
+      if (found.shopPhone) document.getElementById("shopPhone").value = found.shopPhone;
+      if (found.shopAddress) document.getElementById("shopAddress").value = found.shopAddress;
+      document.getElementById("customerName").value = clean(found.customerName, "Walk-in Customer");
+      document.getElementById("customerPhone").value = found.customerPhone || "";
+      document.getElementById("paidAmount").value = found.paid || "";
+      currentItems = Array.isArray(found.items) ? JSON.parse(JSON.stringify(found.items)) : [];
+      setStatus(t("msgLoaded", { n: found.billNo }));
+      renderAll();
+    }
+
+    function clearCurrentBill() {
+      currentItems = [];
+      document.getElementById("customerName").value = "";
+      document.getElementById("customerPhone").value = "";
+      document.getElementById("paidAmount").value = "";
+      setStatus(t("msgNew"));
+      renderAll();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyList");
+      const history = getHistory();
+      container.innerHTML = "";
+      if (history.length === 0) {
+        container.innerHTML = `<div style="color:#5c6675; font-size:13px;">${escapeHtml(t("noHistory"))}</div>`;
+        return;
+      }
+      history.forEach(b => {
+        const name = b.customerName && b.customerName !== "Walk-in Customer" ? b.customerName : t("walkIn");
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(t("billNo"))} ${b.billNo}</strong> — <bdi>${escapeHtml(name)}</bdi>
+            <div style="font-size:12px; color:#5c6675;">
+              <span class="money">${escapeHtml(b.date)}</span> • ${escapeHtml(t("totalBill"))}: <span class="money">${money(b.subtotal)}</span> • ${escapeHtml(t("balance"))}: <span class="money">${money(b.balance)}</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" onclick="loadHistoryBill('${b.id}')">${escapeHtml(t("open"))}</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function exportJSON() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        billCounter: billCounter,
+        language: lang,
+        draft: {
+          shopName: document.getElementById("shopName").value,
+          shopPhone: document.getElementById("shopPhone").value,
+          shopAddress: document.getElementById("shopAddress").value,
+          customerName: document.getElementById("customerName").value,
+          customerPhone: document.getElementById("customerPhone").value,
+          paidAmount: document.getElementById("paidAmount").value,
+          items: currentItems
+        },
+        history: getHistory()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dukaan-billing-backup.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setStatus(t("msgJsonDown"));
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.history)) setHistory(parsed.history);
+          if (parsed.billCounter) billCounter = Number(parsed.billCounter) || billCounter;
+          if (parsed.draft) {
+            document.getElementById("shopName").value = parsed.draft.shopName || "";
+            if (parsed.draft.shopPhone !== undefined) document.getElementById("shopPhone").value = parsed.draft.shopPhone || "";
+            if (parsed.draft.shopAddress !== undefined) document.getElementById("shopAddress").value = parsed.draft.shopAddress || "";
+            document.getElementById("customerName").value = parsed.draft.customerName || "";
+            document.getElementById("customerPhone").value = parsed.draft.customerPhone || "";
+            document.getElementById("paidAmount").value = parsed.draft.paidAmount || "";
+            currentItems = Array.isArray(parsed.draft.items) ? parsed.draft.items : [];
+          }
+          renderHistory();
+          renderAll();
+          setStatus(t("msgJsonRestored"));
+        } catch (err) {
+          setStatus(t("msgJsonBad"));
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    const THEME_KEY = "dukaan_billing_theme_v1";
+    function setTheme(name) {
+      if (["green","blue","maroon","pink"].indexOf(name) < 0) name = "green";
+      document.documentElement.setAttribute("data-theme", name);
+      document.querySelectorAll("[data-theme-btn]").forEach(b => b.classList.toggle("active", b.dataset.themeBtn === name));
+      try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
+    }
+    try { setTheme(localStorage.getItem(THEME_KEY) || "green"); } catch (e) { setTheme("green"); }
+    try { lang = localStorage.getItem(LANG_KEY) === "ur" ? "ur" : "en"; } catch (e) {}
+    loadDraft();
+    applyLang();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderAll());
+  </script>
+</body>
+</html>
