@@ -1,0 +1,13 @@
+{
+  "name": "Dukaan Billing App",
+  "short_name": "Billing App",
+  "start_url": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.png.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
