@@ -5,9 +5,9 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "icon.png.jpeg",
+      "src": "icon.ping.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
